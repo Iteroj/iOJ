@@ -123,12 +123,24 @@ export type SubmissionCase = {
   message: string | null;
 };
 
-/** `GET /submissions/{id}` and the `POST /submissions` response; other viewers get null code and messages and no cases. */
+/** `GET /submissions/{id}` and the `POST /submissions` response; the same for every viewer. */
 export type SubmissionDetail = SubmissionSummary & {
   code: string | null;
   compileMessage: string | null;
   judgeMessage: string | null;
   judgedAt: string | null;
+  cases: SubmissionCase[];
+};
+
+/** An item of `GET /submissions/progress`, read from the server's memory: a finished submission drops out a minute after its verdict. */
+export type SubmissionProgress = {
+  submissionId: number;
+  status: SubmissionStatus;
+  executedCases: number;
+  /** null while the submission is queued. */
+  totalCases: number | null;
+  timeUsedMs: number | null;
+  memoryUsedKb: number | null;
   cases: SubmissionCase[];
 };
 

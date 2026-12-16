@@ -1,8 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
-import { get, post } from "@/api/client";
+import { ApiError, get, post } from "@/api/client";
 import type {
   Page,
   SubmissionDetail,
+  SubmissionProgress,
   SubmissionStatus,
   SubmissionSummary,
 } from "@/api/types";
@@ -13,6 +14,9 @@ export const submitErrorCodes = {
   languageDisabled: 4002,
   codeTooLong: 4003,
 } as const;
+
+/** 4001: no such submission. */
+export const submissionErrorCodes = { notFound: 4001 } as const;
 
 /** `language` is a `Language.code`. */
 export type SubmitBody = { problemId: number; language: string; code: string };
@@ -39,8 +43,40 @@ export function submissionsQuery(params: SubmissionParams) {
   });
 }
 
+export function submissionQuery(id: number) {
+  return queryOptions({
+    queryKey: ["submission", id],
+    queryFn: ({ signal }) =>
+      get<SubmissionDetail>(`/submissions/${id}`, {}, signal),
+    // Retrying a missing submission only delays the message by the backoff.
+    retry: (failureCount, error) =>
+      failureCount < 3 &&
+      !(
+        error instanceof ApiError &&
+        error.code === submissionErrorCodes.notFound
+      ),
+  });
+}
+
+/** Cases finished so far; null when the server holds no progress for it: not queued yet, or judged over a minute ago. */
+export function submissionProgressQuery(id: number) {
+  return queryOptions({
+    queryKey: ["submissionProgress", id],
+    queryFn: ({ signal }) =>
+      get<{ items: SubmissionProgress[] }>(
+        "/submissions/progress",
+        { ids: id },
+        signal,
+      ).then(
+        ({ items }) => items.find((item) => item.submissionId === id) ?? null,
+      ),
+  });
+}
+
 /** Not judged yet, so the result can still change. */
-export function isJudging(status: SubmissionStatus) {
+export function isJudging(
+  status: SubmissionStatus,
+): status is "PENDING" | "JUDGING" {
   return status === "PENDING" || status === "JUDGING";
 }
 

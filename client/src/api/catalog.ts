@@ -83,6 +83,13 @@ export const languagesQuery = queryOptions({
   staleTime: 5 * 60_000,
 });
 
+/** `Language.code` -> display name. A submission keeps its code after the server turns that language off, so callers fall back to the code. */
+export const languageNamesQuery = queryOptions({
+  ...languagesQuery,
+  select: (languages) =>
+    new Map(languages.map((language) => [language.code, language.displayName])),
+});
+
 /** The local scope, found by name because its id differs between databases. */
 export const localScopeQuery = queryOptions({
   ...scopesQuery,
