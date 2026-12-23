@@ -1,9 +1,22 @@
+import { z } from "zod";
 import { LOCAL_SCOPE } from "@/api/catalog";
 import type { CatalogItem } from "@/api/types";
 
 /** What the problem page's main panel shows; `submit` puts the submit form in place of the statement. */
 export const problemViews = ["statement", "submit"] as const;
 export type ProblemView = (typeof problemViews)[number];
+
+export const problemSearchDefaults: { view: ProblemView } = {
+  view: "statement",
+};
+
+/** Search params of `/problems/$problemId`; read by the route and by the page's navigation listeners. */
+export const problemSearchSchema = z.object({
+  view: z
+    .enum(problemViews)
+    .default(problemSearchDefaults.view)
+    .catch(problemSearchDefaults.view),
+});
 
 /** Uploaded here rather than linked from another platform. */
 export function isLocal(item: CatalogItem) {

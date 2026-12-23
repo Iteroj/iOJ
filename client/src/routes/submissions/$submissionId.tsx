@@ -13,6 +13,7 @@ import {
 import type { SubmissionProgress } from "@/api/types";
 import SubmissionInfoCard from "@/components/submission/SubmissionInfoCard";
 import SubmissionReport from "@/components/submission/SubmissionReport";
+import SubmissionSkeleton from "@/components/submission/SubmissionSkeleton";
 import Layer from "@/components/ui/Layer";
 import ScrollToTopButton from "@/components/ui/ScrollToTopButton";
 import { useCopy } from "@/i18n";
@@ -34,6 +35,13 @@ export const Route = createFileRoute("/submissions/$submissionId")({
   },
   staticData: { narrowLayout: true },
   component: SubmissionDetailPage,
+  // Without this the router stays on the previous page until the component chunk downloads,
+  // which the dev server makes noticeable on a first visit. The page renders the same skeleton
+  // until the detail loads, so a zero minimum cannot flash. Imported, not declared here: see
+  // the Fast Refresh entry in docs/client/RULES.md.
+  pendingComponent: SubmissionSkeleton,
+  pendingMs: 0,
+  pendingMinMs: 0,
 });
 
 function SubmissionDetailPage() {
@@ -97,7 +105,7 @@ function SubmissionDetail({ id }: { id: number }) {
 
   // A failed poll keeps the last result on screen; the error replaces the page only before any data.
   if (!submission) {
-    if (!error) return <Skeleton />;
+    if (!error) return <SubmissionSkeleton />;
     if (
       error instanceof ApiError &&
       error.code === submissionErrorCodes.notFound
@@ -157,36 +165,5 @@ function Message({ children, action }: MessageProps) {
         </Link>
       )}
     </Layer>
-  );
-}
-
-const skeletonRows = ["w-full", "w-full", "w-2/3"];
-
-function Skeleton() {
-  return (
-    <div className="flex items-start gap-5 max-lg:flex-col">
-      <Layer
-        as="article"
-        className="flex min-w-0 flex-1 flex-col gap-3.5 px-10 py-8
-          max-lg:w-full"
-      >
-        <div className="h-10 w-1/3 animate-pulse rounded-tile bg-layer-inner" />
-        <div
-          className="mb-6 h-5 w-1/2 animate-pulse rounded-tile bg-layer-inner"
-        />
-        {skeletonRows.map((width, i) => (
-          <div
-            key={i}
-            className={`h-8.5 animate-pulse rounded-tile bg-layer-inner
-            ${width}`}
-          />
-        ))}
-      </Layer>
-      <aside
-        className="flex w-82.5 shrink-0 flex-col gap-grid-gap max-lg:w-full"
-      >
-        <Layer className="h-76 animate-pulse" />
-      </aside>
-    </div>
   );
 }

@@ -11,6 +11,7 @@ import { z } from "zod";
 import { ApiError } from "@/api/client";
 import { problemErrorCodes, problemQuery } from "@/api/problems";
 import ProblemInfoCard from "@/components/problem/ProblemInfoCard";
+import ProblemSkeleton from "@/components/problem/ProblemSkeleton";
 import ProblemStatement from "@/components/problem/ProblemStatement";
 import ProblemSubmitForm from "@/components/problem/ProblemSubmitForm";
 import ProblemTagsCard from "@/components/problem/ProblemTagsCard";
@@ -18,7 +19,11 @@ import RecentSubmissionsCard from "@/components/problem/RecentSubmissionsCard";
 import Layer from "@/components/ui/Layer";
 import ScrollToTopButton from "@/components/ui/ScrollToTopButton";
 import { useCopy } from "@/i18n";
-import { problemViews, type ProblemView } from "@/lib/problem";
+import {
+  problemSearchDefaults,
+  problemSearchSchema,
+  type ProblemView,
+} from "@/lib/problem";
 
 // null renders the not-found state here instead of the router's bare 404.
 const problemIdSchema = z.coerce
@@ -28,29 +33,21 @@ const problemIdSchema = z.coerce
   .nullable()
   .catch(null);
 
-const searchDefaults: { view: ProblemView } = { view: "statement" };
-
-const searchSchema = z.object({
-  view: z
-    .enum(problemViews)
-    .default(searchDefaults.view)
-    .catch(searchDefaults.view),
-});
-
 export const Route = createFileRoute("/problems/$problemId")({
   params: {
     parse: ({ problemId }) => ({ problemId: problemIdSchema.parse(problemId) }),
     stringify: ({ problemId }) => ({ problemId: String(problemId) }),
   },
-  validateSearch: searchSchema,
+  validateSearch: problemSearchSchema,
   // Keep the statement at /problems/16 instead of /problems/16?view=statement.
-  search: { middlewares: [stripSearchParams(searchDefaults)] },
+  search: { middlewares: [stripSearchParams(problemSearchDefaults)] },
   staticData: { narrowLayout: true },
   component: ProblemDetailPage,
   // The component chunk carries KaTeX and highlight.js; without this the router stays on the
   // previous page until it downloads. The page then keeps the same skeleton until the problem
-  // loads, so a zero minimum cannot flash.
-  pendingComponent: Skeleton,
+  // loads, so a zero minimum cannot flash. The skeleton and the search schema are imported, not
+  // declared here: see the Fast Refresh entry in docs/client/RULES.md.
+  pendingComponent: ProblemSkeleton,
   pendingMs: 0,
   pendingMinMs: 0,
 });
@@ -63,7 +60,7 @@ type ViewSwitch = {
 
 function switchesView(event: ViewSwitch, from: ProblemView, to: ProblemView) {
   const viewOf = (location: ParsedLocation) =>
-    searchSchema.parse(location.search).view;
+    problemSearchSchema.parse(location.search).view;
   return (
     !event.pathChanged &&
     event.fromLocation !== undefined &&
@@ -143,7 +140,7 @@ function ProblemDetail({ id }: { id: number }) {
     );
   }
 
-  if (!problem) return <Skeleton />;
+  if (!problem) return <ProblemSkeleton />;
 
   return (
     <div className="flex items-start gap-5 max-lg:flex-col">
@@ -198,36 +195,5 @@ function Message({ children, action }: MessageProps) {
         </Link>
       )}
     </Layer>
-  );
-}
-
-const skeletonLines = ["w-full", "w-full", "w-2/3", "w-full", "w-5/6"];
-
-function Skeleton() {
-  return (
-    <div className="flex items-start gap-5 max-lg:flex-col">
-      <Layer
-        as="article"
-        className="flex min-w-0 flex-1 flex-col gap-3.5 px-10 py-8
-          max-lg:w-full"
-      >
-        <div className="h-10 w-1/2 animate-pulse rounded-tile bg-layer-inner" />
-        <div
-          className="mb-6 h-5 w-1/4 animate-pulse rounded-tile bg-layer-inner"
-        />
-        {skeletonLines.map((width, i) => (
-          <div
-            key={i}
-            className={`h-4 animate-pulse rounded-tile bg-layer-inner ${width}`}
-          />
-        ))}
-      </Layer>
-      <aside
-        className="flex w-82.5 shrink-0 flex-col gap-grid-gap max-lg:w-full"
-      >
-        <Layer className="h-69 animate-pulse" />
-        <Layer className="h-41 animate-pulse" />
-      </aside>
-    </div>
   );
 }
