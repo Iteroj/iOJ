@@ -80,7 +80,12 @@ export function isJudging(
   return status === "PENDING" || status === "JUDGING";
 }
 
-/** `refetchInterval` for a list: poll every second while any row is still being judged. */
+/** `refetchInterval` while a submission is still being judged. */
+export const SUBMISSION_POLL_MS = 500;
+
+/** `refetchInterval` for a list: poll while any row is still being judged. */
 export function pollWhileJudging(page: Page<SubmissionSummary> | undefined) {
-  return page?.items.some((item) => isJudging(item.status)) ? 1000 : false;
+  return page?.items.some((item) => isJudging(item.status))
+    ? SUBMISSION_POLL_MS
+    : false;
 }

@@ -321,8 +321,8 @@ export const en = {
       message: "Message",
     },
     judgingNotes: {
-      PENDING: "Waiting for a judge; this page refreshes every second",
-      JUDGING: "Judging; this page refreshes every second",
+      PENDING: "Waiting for a judge; this page refreshes automatically",
+      JUDGING: "Judging; this page refreshes automatically",
     },
     stoppedNote:
       "Judging stops at the first failed case; later cases weren't run",

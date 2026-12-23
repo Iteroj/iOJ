@@ -4,6 +4,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { ApiError } from "@/api/client";
 import {
+  SUBMISSION_POLL_MS,
   isJudging,
   submissionErrorCodes,
   submissionProgressQuery,
@@ -66,13 +67,13 @@ function SubmissionDetail({ id }: { id: number }) {
       query.state.data &&
       isJudging(query.state.data.status) &&
       !isLive(queryClient.getQueryData(progressKey))
-        ? 1000
+        ? SUBMISSION_POLL_MS
         : false,
   });
   const { data: progress } = useQuery({
     ...submissionProgressQuery(id),
     enabled: detail !== undefined && isJudging(detail.status),
-    refetchInterval: 1000,
+    refetchInterval: SUBMISSION_POLL_MS,
   });
   // The stored detail has no cases until the verdict, so progress covers it.
   // A verdict in progress waits for the detail, which brings the code and compiler output;

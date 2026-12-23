@@ -307,8 +307,8 @@ export const zh = {
       message: "信息",
     },
     judgingNotes: {
-      PENDING: "排队等待评测，结果每秒自动刷新",
-      JUDGING: "评测进行中，结果每秒自动刷新",
+      PENDING: "排队等待评测，结果自动刷新",
+      JUDGING: "评测进行中，结果自动刷新",
     },
     stoppedNote: "评测在第一个未通过的测试点停止，之后的测试点没有运行",
     compileOutput: "编译信息",
