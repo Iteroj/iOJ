@@ -1,11 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Send } from "lucide-react";
 import { useSession } from "@/api/auth";
 import { languagesQuery } from "@/api/catalog";
 import { ApiError } from "@/api/client";
-import { submitCode, submitErrorCodes } from "@/api/submissions";
+import {
+  submissionQuery,
+  submitCode,
+  submitErrorCodes,
+} from "@/api/submissions";
 import type { ProblemDetail } from "@/api/types";
 import ProblemHeading from "@/components/problem/ProblemHeading";
 import SectionTitle from "@/components/problem/SectionTitle";
@@ -14,6 +18,7 @@ import Layer from "@/components/ui/Layer";
 import Popover from "@/components/ui/Popover";
 import SelectButton from "@/components/ui/SelectButton";
 import { useCopy, type Copy } from "@/i18n";
+import { getCodeDraft, setCodeDraft, type CodeDraft } from "@/lib/drafts";
 import { getCodeLanguage, setCodeLanguage } from "@/lib/preferences";
 
 function submitErrorText(
@@ -35,7 +40,7 @@ function submitErrorText(
 
 type ProblemSubmitFormProps = { problem: ProblemDetail };
 
-/** Shown in place of the statement; the verdict appears in the sidebar's submission list. */
+/** Shown in place of the statement; a successful submit opens the submission's page. */
 export default function ProblemSubmitForm({ problem }: ProblemSubmitFormProps) {
   const copy = useCopy();
   const { signedIn } = useSession();
@@ -66,36 +71,62 @@ export default function ProblemSubmitForm({ problem }: ProblemSubmitFormProps) {
 function SubmitSection({ problemId }: { problemId: number }) {
   const copy = useCopy();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const {
     data: languages,
     error: languagesError,
     refetch: refetchLanguages,
   } = useQuery(languagesQuery);
-  const [picked, setPicked] = useState(getCodeLanguage);
-  const [code, setCode] = useState("");
+  const [draft, setDraft] = useState<CodeDraft>(
+    () => getCodeDraft(problemId) ?? { language: getCodeLanguage(), code: "" },
+  );
   // A stored language the server has turned off since falls back to the first one offered.
   const language =
-    languages?.find((item) => item.code === picked) ?? languages?.[0];
+    languages?.find((item) => item.code === draft.language) ?? languages?.[0];
   const languageName = language?.displayName ?? copy.problem.noLanguages;
 
   const mutation = useMutation({
     mutationFn: submitCode,
-    // The sidebar list then shows the new submission and polls it until it's judged.
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["submissions"] }),
+    onSuccess: (submission) => {
+      // The submission page then shows the response at once and polls it from there.
+      queryClient.setQueryData(
+        submissionQuery(submission.id).queryKey,
+        submission,
+      );
+      void queryClient.invalidateQueries({ queryKey: ["submissions"] });
+    },
   });
+  // Success also counts: the button stays disabled until the submission page replaces this one.
+  const submitting = mutation.isPending || mutation.isSuccess;
   const canSubmit =
-    language !== undefined && code.trim() !== "" && !mutation.isPending;
+    language !== undefined && draft.code.trim() !== "" && !submitting;
 
-  // A verdict or error describes the code it was given for, not the edited one.
+  // An error describes the code it was given for, not the edited one.
   function clearResult() {
     if (!mutation.isPending) mutation.reset();
+  }
+
+  function changeDraft(change: Partial<CodeDraft>) {
+    const next = { ...draft, ...change };
+    setDraft(next);
+    setCodeDraft(problemId, next);
+    clearResult();
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!language) return;
-    mutation.mutate({ problemId, language: language.code, code });
+    mutation.mutate(
+      { problemId, language: language.code, code: draft.code },
+      {
+        // Here rather than in useMutation, so it doesn't fire if the user has left the page meanwhile.
+        onSuccess: (submission) =>
+          navigate({
+            to: "/submissions/$submissionId",
+            params: { submissionId: submission.id },
+          }),
+      },
+    );
   }
 
   return (
@@ -137,9 +168,8 @@ function SubmitSection({ problemId }: { problemId: number }) {
                         type="button"
                         aria-pressed={selected}
                         onClick={() => {
-                          setPicked(item.code);
+                          changeDraft({ language: item.code });
                           setCodeLanguage(item.code);
-                          clearResult();
                           close();
                         }}
                         className={`flex items-center gap-2.5 rounded-control
@@ -165,11 +195,8 @@ function SubmitSection({ problemId }: { problemId: number }) {
           </div>
         </div>
         <textarea
-          value={code}
-          onChange={(event) => {
-            setCode(event.target.value);
-            clearResult();
-          }}
+          value={draft.code}
+          onChange={(event) => changeDraft({ code: event.target.value })}
           aria-label={copy.problem.code}
           placeholder={copy.problem.codePlaceholder}
           rows={20}
@@ -195,22 +222,16 @@ function SubmitSection({ problemId }: { problemId: number }) {
               {copy.problem.retry}
             </button>
           </p>
-        ) : mutation.isError ? (
-          <p role="alert" className="mr-auto text-meta text-status-wa">
-            {submitErrorText(mutation.error, copy.problem.submitErrors)}
-          </p>
         ) : (
-          mutation.isSuccess && (
-            <p role="status" className="mr-auto text-meta text-fg-muted">
-              {copy.problem.submitted}
+          mutation.isError && (
+            <p role="alert" className="mr-auto text-meta text-status-wa">
+              {submitErrorText(mutation.error, copy.problem.submitErrors)}
             </p>
           )
         )}
         <Button type="submit" size="lg" disabled={!canSubmit}>
           <Send size={18} />
-          {mutation.isPending
-            ? copy.problem.submitting
-            : copy.problem.submitCode}
+          {submitting ? copy.problem.submitting : copy.problem.submitCode}
         </Button>
       </div>
     </form>

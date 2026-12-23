@@ -254,7 +254,6 @@ export const zh = {
     codePlaceholder: "在此粘贴代码...",
     submitCode: "提交",
     submitting: "提交中...",
-    submitted: "已提交，评测结果见「我的提交」",
     signInToSubmit: "登录后才能提交",
     submitErrors: {
       noTestData: "这道题还没有测试数据，暂时不能提交",

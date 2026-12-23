@@ -267,7 +267,6 @@ export const en = {
     codePlaceholder: "Paste your code here...",
     submitCode: "Submit",
     submitting: "Submitting...",
-    submitted: "Submitted. The verdict appears under My submissions.",
     signInToSubmit: "Sign in to submit",
     submitErrors: {
       noTestData: "This problem has no test data yet, so it can't be judged",
