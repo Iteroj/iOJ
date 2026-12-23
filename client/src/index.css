@@ -5,13 +5,26 @@
    compositing layer, and Chrome can leave such layers unpainted after a resize until a scroll. */
 @custom-variant glass (&:where([data-theme="glass"] *));
 
+/* Noto Sans SC draws U+2026 centered, the Chinese style; truncate's ellipsis mostly cuts English
+   (judge messages), so it comes from JetBrains Mono on the baseline. That file is already loaded for code. */
+@font-face {
+  font-family: "Latin Ellipsis";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+2026;
+}
+
 /*
  * Default theme. Dark and Glass override these on <html data-theme>;
  * aliases use var() so they follow the override, which only works while data-theme sits on <html>.
  * static keeps tokens no class uses yet, so inline styles and JS can still read them.
  */
 @theme static {
-  --font-sans: "Noto Sans SC Variable", "PingFang SC", system-ui, sans-serif;
+  --font-sans:
+    "Latin Ellipsis", "Noto Sans SC Variable", "PingFang SC", system-ui,
+    sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --color-canvas: #f0f0f0;
