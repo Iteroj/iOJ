@@ -44,6 +44,7 @@ pnpm build                                           # 完整构建
 - **`@/` alias**：`@/` 指向 `./src/`；TS 6 弃用了 `baseUrl`，`tsconfig` 里只留 `paths`。
 - **Components export components only**：`src/components/` 下的文件不能同时导出工具函数或常量，只有 `src/routes/**/*.tsx` 豁免（[`eslint.config.js`](../../client/eslint.config.js)）。
   - 工具函数放 `src/lib/`，常量放 `src/api/`，或者改成组件 prop（如 `PlatformMark` 的 `fallback`）。导出类型不受影响。
+  - `createLink` 包出来的链接组件可以导出：`eslint.config.js` 把它登记进了 `extraHOCs`。
 - **`ref` is a prop**：React 19 直接把 `ref` 当普通 prop 传（如 [`Popover.tsx`](../../client/src/components/ui/Popover.tsx) 的 `TriggerProps`），不用 `forwardRef`。
 
 ### Tailwind 类名
@@ -80,9 +81,9 @@ pnpm build                                           # 完整构建
   - 试过但放弃的做法：侧栏 `sticky`（切换视图时路由滚回顶部，侧栏跟着跳位，鼠标下的按钮就换了）；自动隐藏顶栏 + 题面顶边吸顶（用页面底色遮挡，在 Glass 半透明卡片和投影下会露出直角）；题面卡片内部滚动（鼠标在侧栏上滚动时题面不动，切换视图后的位置恢复也要分宽窄屏两套）。
 - **Pending skeleton for split routes**：路由开了 `autoCodeSplitting`，首次进入时路由要等组件代码下载完才切页；点进去能感到停顿的路由设 `pendingComponent` + `pendingMs: 0`，先切页显示骨架屏。
   - 题目详情页：组件代码约 390 kB（KaTeX、marked、highlight.js）。
-  - 提交记录列表：生产构建只有约 9 kB，但开发服务器首次进入要逐个编译模块，从题目页「查看全部提交记录」点进去会停顿。
+  - 提交记录列表和提交详情页：生产构建都只有约 9 kB，但开发服务器首次进入要逐个编译模块，点进去会停顿。
   - `pendingComponent` 不在默认的拆分组里，会进首屏主包，所以骨架屏本身不用等下载，也别让它 import 大组件。
-  - 骨架屏和页面自己在数据到达前的样子一致（题目详情页是同一个组件，提交记录列表是同样的筛选栏、表头和行高），所以 `pendingMinMs` 设为 0，不会闪。
+  - 骨架屏和页面自己在数据到达前的样子一致（题目详情页和提交详情页是同一个组件，提交记录列表是同样的筛选栏、表头和行高），所以 `pendingMinMs` 设为 0，不会闪。
 
 ### 主题
 
@@ -132,6 +133,8 @@ pnpm build                                           # 完整构建
   - 帮助和错误文字有内容时才占位（规则 F5）。
   - 密码有值时圆点才切到 `font-mono`，中文占位符保持无衬线字体。
 - **Form spacing**：间距只用 `gap-form-*` token，数值要和 Figma 的 `space/form/*` 变量一致，改一边要同步另一边。
+- **Buttons that open a page**：点了去别的页面的按钮用 [`ButtonLink`](../../client/src/components/ui/Button.tsx)（`createLink` 包的 `<a>`），不写 `Button` + `navigate`。
+  - `<button>` 不能中键或在新标签页打开，读屏也不会读成链接。
 
 ### 题面、代码与表格
 
@@ -143,6 +146,7 @@ pnpm build                                           # 完整构建
   - token 颜色映射到 `--color-code-*`，不引入 highlight.js 的主题 CSS。
 - **Whole-row links**：表格行的标题链接用 `after:absolute after:inset-0 after:z-1` 铺满整行（[`ProblemTable.tsx`](../../client/src/components/problems/ProblemTable.tsx)）。
   - `after:z-1` 不能省：行里定位过的元素（如 `StatusBadge`）排在链接后面，会盖住它，点上去不跳转。
+  - 行里另有链接时（如提交表格整行进提交详情、题名进题目），那个链接加 `relative z-10` 浮在整行链接上面。
   - 浮在上面的悬停元素（难度 Tooltip、`RateBar`）要加 `z-10 cursor-default`，否则光标退回 `auto`，在文字上显示成 I 形。
 
 ---
@@ -183,19 +187,26 @@ pnpm build                                           # 完整构建
 - **Problem code display**：本站题显示 `IOJ{id}`；外部题去掉平台前缀、把 `_` 换成空格（`CF_2278G` → `2278G`），见 [`problemCode`](../../client/src/lib/problem.ts)。
 - **RATING sort is single-scope**：只选了一个来源时才能按难度排序（后端约束见 [`02-catalog.md`](../api/frontend/02-catalog.md)）。
   - `scopeId.length !== 1` 时禁用难度排序；取消或多选来源时把 `sort` 重置为 `"DEFAULT"`。
-- **Problem route param**：`/problems/$problemId` 在 `params.parse` 里解析成 `number | null`，非法 id 显示「题目不存在」，不落到路由默认的 404；`Link` 传数字。
+- **Id route params**：`/problems/$problemId` 和 `/submissions/$submissionId` 在 `params.parse` 里解析成 `number | null`，非法 id 显示「题目不存在」或「提交记录不存在」，不落到路由默认的 404；`Link` 传数字。
 
 ### 提交
 
 - **Submit view**：`/problems/$problemId?view=submit` 把题面换成提交表单；默认的 `statement` 不写进地址。
   - 两个视图同时挂载，各包一层带 `hidden` 属性的 `div` 切换，草稿和解析过的题面都保留。
   - 路由每次导航都会在自己的 `onRendered` 监听里滚回顶部，而且在页面的 effect 之后执行；所以题面的阅读位置由页面订阅 `onBeforeNavigate` 保存、`onRendered` 恢复（后订阅的后执行）。
+  - 草稿另按题目存在 [`drafts.ts`](../../client/src/lib/drafts.ts)（只在内存里，刷新清空）：提交成功跳走后再回来还在，详情页「再次提交」也靠它预填代码和语言。
 - **No double submit**：后端不防重复提交，请求进行中提交按钮必须禁用（[`submissions.ts`](../../client/src/api/submissions.ts)）。
-  - 成功后 invalidate `["submissions"]`，「我的提交」重新拉取并轮询新提交。
+  - 成功后把响应写进详情查询的缓存、invalidate `["submissions"]`，再跳到 `/submissions/$submissionId`；跳走之前按钮一直禁用。
+  - 跳转写在 `mutate()` 的 `onSuccess` 里，不写在 `useMutation` 里：请求期间用户离开了提交页就不跳。
   - `3003` / `4002` / `4003` 映射成字典文案，其他错误显示接口返回的 `message`。
+- **Live progress, then detail**：详情页评测中按 `SUBMISSION_POLL_MS` 轮询 `GET /submissions/progress`，用它的状态、测试点和耗时内存覆盖详情（[`04-submissions.md`](../api/frontend/04-submissions.md#4-实时评测进度)）。
+  - 进度只在服务端内存里：新提交可能还没进队，出结果一分钟后也会消失，这两种情况退回轮询详情。
+  - 进度到了终态就改用详情：它不带代码、编译信息和顶层评测信息。
+  - 详情对所有人公开，查询 key 不带 token；`code` 为 `null` 时（接口留给以后的代码隐私设置）只隐藏源代码小节。
+  - `4001` 不重试，直接显示「提交记录不存在」。
 - **Submission filters are ids**：`GET /submissions` 只能按 `userId`、`problemId`、单个 `status` 筛选，所以 `/submissions` 的筛选框输入的是 UID 和题号（`IOJ16` 或 `16`）。
   - 地址里只存 id；用户筛选框和面包屑的昵称另取 `GET /users/by-id/{id}`（[`users.ts`](../../client/src/api/users.ts)）。
-  - 列表里有 `PENDING` / `JUDGING` 时用 `pollWhileJudging` 每秒轮询，题目页「我的提交」也用它。
+  - 列表里有 `PENDING` / `JUDGING` 时用 `pollWhileJudging` 轮询，题目页「我的提交」也用它。
 
 ---
 
@@ -223,6 +234,11 @@ pnpm build                                           # 完整构建
 - **新增路由文件后 `pnpm build` 报类型错误**
   - 原因：`tsc -b` 先于 `vite build` 执行，`routeTree.gen.ts` 还没重新生成。
   - 解法：先跑 `pnpm exec vite build`，再跑 `pnpm build`。
+- **改路由文件后整页刷新，控制台报 `?tsr-shared=1` 的 `Could not Fast Refresh`**
+  - 原因：路由文件里的本地变量同时被不拆分的选项（`pendingComponent`、`validateSearch`、`search`）和拆出去的 `component` 用到时，插件把它们（连同它们依赖的本地变量）放进 `?tsr-shared=1` 模块导出。
+  - Fast Refresh 只接受组件和前后相等的常量（数字、字符串）；数组、对象、zod schema 每次执行都是新值，导出它们就放弃热替换。
+  - 解法：两边都要用的组件、数组或 schema 放到单独的文件里 import，如 [`SubmissionSkeleton.tsx`](../../client/src/components/submission/SubmissionSkeleton.tsx)、[`ProblemSkeleton.tsx`](../../client/src/components/problem/ProblemSkeleton.tsx) 和 [`lib/problem.ts`](../../client/src/lib/problem.ts) 的 `problemSearchSchema`。
+  - 只共享数字常量不受影响，如提交记录列表的 `SKELETON_ROWS`。
 - **安装依赖报 `ERR_PNPM_IGNORED_BUILDS`（`node-pty`）**
   - 原因：`code-inspector-plugin` 的可选原生依赖被 pnpm 12 拦截。
   - 解法：[`pnpm-workspace.yaml`](../../client/pnpm-workspace.yaml) 保持 `allowBuilds: { node-pty: false }`。
@@ -238,6 +254,9 @@ pnpm build                                           # 完整构建
 - **为什么题目表格窄屏溢出时不用 `overflow-x-auto`**
   - 原因：`overflow-x: auto` 会把 `overflow-y` 也变成 `auto`，裁掉向上弹出的 Tooltip。
   - 解法：窄屏隐藏次要列。
+- **单元格里的长文本省略后，悬停的 Tooltip 只剩一截**
+  - 原因：`truncate` 自带 `overflow: hidden`，加在 `<td>` 或 Tooltip 外层上会裁掉向上弹出的气泡。
+  - 解法：不自己加 `truncate`，用 [`Tooltip`](../../client/src/components/ui/Tooltip.tsx) 的 `truncate` 属性：裁剪在锚点里面，只在溢出时出气泡；全文多行时再开 `wrap`。
 - **洛谷图标在浅色悬停行上露出白底方块**
   - 原因：原始 PNG 带白底。
   - 解法：[`PlatformMark.tsx`](../../client/src/components/problems/PlatformMark.tsx) 给洛谷加 `mix-blend-multiply`；深色模式以后要换透明底图标。
