@@ -7,6 +7,7 @@ import AccountMenu from "@/components/AccountMenu";
 import SectionSwitcher from "@/components/SectionSwitcher";
 import { useCopy } from "@/i18n";
 import { localProblemCode } from "@/lib/problem";
+import { submissionCode } from "@/lib/submission";
 import logoUrl from "@/assets/logo.svg";
 
 function Crumb({ children }: { children: ReactNode }) {
@@ -40,6 +41,10 @@ export default function Header() {
     strict: false,
     select: (params) => params.problemId,
   });
+  const submissionId = useParams({
+    strict: false,
+    select: (params) => params.submissionId,
+  });
   const submitterId = useSearch({
     strict: false,
     select: (search) => search.userId,
@@ -64,6 +69,9 @@ export default function Header() {
         {/* null is an invalid id, which the page shows as not found. */}
         {typeof problemId === "number" && (
           <Crumb>{localProblemCode(problemId)}</Crumb>
+        )}
+        {typeof submissionId === "number" && (
+          <Crumb>{submissionCode(submissionId)}</Crumb>
         )}
         {submitterId !== undefined && <SubmitterCrumb userId={submitterId} />}
       </nav>

@@ -292,6 +292,37 @@ export const zh = {
     retry: "重试",
     unit: "条",
   },
+  submission: {
+    notFound: "提交记录不存在",
+    backToList: "返回提交列表",
+    retry: "重试",
+    judgedMeta: (id: string, time: string) => `提交编号 ${id} · 评测于 ${time}`,
+    submittedMeta: (id: string, time: string) =>
+      `提交编号 ${id} · 提交于 ${time}`,
+    cases: "测试点",
+    caseColumns: {
+      ordinal: "测试点",
+      status: "状态",
+      time: "耗时",
+      memory: "内存",
+      message: "信息",
+    },
+    judgingNotes: {
+      PENDING: "排队等待评测，结果每秒自动刷新",
+      JUDGING: "评测进行中，结果每秒自动刷新",
+    },
+    stoppedNote: "评测在第一个未通过的测试点停止，之后的测试点没有运行",
+    compileOutput: "编译信息",
+    judgeMessage: "评测信息",
+    judgeSideHints: {
+      SYSTEM_ERROR: "这是评测系统的问题，不是代码错误，请稍后重新提交",
+      CHECKER_ERROR: "这是题目判题器的问题，不是代码错误，请联系出题者",
+    },
+    source: "源代码",
+    info: "提交信息",
+    resubmit: "再次提交",
+    viewProblem: "查看题目",
+  },
   submissionStatus: {
     PENDING: "排队中",
     JUDGING: "评测中",

@@ -260,7 +260,7 @@ export const en = {
     signIn: "Sign in",
     noSubmissions: "You haven't submitted to this problem",
     viewAllSubmissions: "View all submissions",
-    backToProblem: "Back to problem",
+    backToProblem: "Back",
     language: "Language",
     noLanguages: "No languages available",
     code: "Code",
@@ -304,6 +304,41 @@ export const en = {
     noMatch: "No submissions match these filters",
     retry: "Retry",
     unit: "items",
+  },
+  submission: {
+    notFound: "Submission not found",
+    backToList: "Back to submissions",
+    retry: "Retry",
+    judgedMeta: (id: string, time: string) =>
+      `Submission ${id} · judged ${time}`,
+    submittedMeta: (id: string, time: string) =>
+      `Submission ${id} · submitted ${time}`,
+    cases: "Test cases",
+    caseColumns: {
+      ordinal: "Case",
+      status: "Verdict",
+      time: "Time",
+      memory: "Memory",
+      message: "Message",
+    },
+    judgingNotes: {
+      PENDING: "Waiting for a judge; this page refreshes every second",
+      JUDGING: "Judging; this page refreshes every second",
+    },
+    stoppedNote:
+      "Judging stops at the first failed case; later cases weren't run",
+    compileOutput: "Compiler output",
+    judgeMessage: "Judge message",
+    judgeSideHints: {
+      SYSTEM_ERROR:
+        "The judge failed, not your code. Please resubmit in a while.",
+      CHECKER_ERROR:
+        "The problem's checker failed, not your code. Please tell the problem author.",
+    },
+    source: "Source code",
+    info: "Submission info",
+    resubmit: "Resubmit",
+    viewProblem: "View problem",
   },
   submissionStatus: {
     PENDING: "Pending",

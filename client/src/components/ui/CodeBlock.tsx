@@ -6,9 +6,11 @@ type CodeBlockProps = {
   code: string;
   /** A highlight.js name or alias; unknown ones show as plain text under their raw name. */
   language: string;
+  /** Caption in place of the highlighter's language name, e.g. the server's "C++17" for `CPP`. */
+  label?: string;
 };
 
-export default function CodeBlock({ code, language }: CodeBlockProps) {
+export default function CodeBlock({ code, language, label }: CodeBlockProps) {
   const highlighted = useMemo(
     () => highlightCode(code, language),
     [code, language],
@@ -24,7 +26,7 @@ export default function CodeBlock({ code, language }: CodeBlockProps) {
           py-2.5"
       >
         <span className="font-mono text-mono-label text-fg-muted">
-          {highlighted?.name ?? language}
+          {label ?? highlighted?.name ?? language}
         </span>
         <CopyButton text={code} />
       </figcaption>

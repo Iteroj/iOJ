@@ -22,6 +22,7 @@ import { Route as ProblemsIndexRouteImport } from './routes/problems/index'
 import { Route as ProblemsProblemIdRouteImport } from './routes/problems/$problemId'
 import { Route as ProblemsNewRouteImport } from './routes/problems/new'
 import { Route as SubmissionsIndexRouteImport } from './routes/submissions/index'
+import { Route as SubmissionsSubmissionIdRouteImport } from './routes/submissions/$submissionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const SubmissionsIndexRoute = SubmissionsIndexRouteImport.update({
   path: '/submissions/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubmissionsSubmissionIdRoute = SubmissionsSubmissionIdRouteImport.update({
+  id: '/submissions/$submissionId',
+  path: '/submissions/$submissionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/problems/$problemId': typeof ProblemsProblemIdRoute
   '/problems/new': typeof ProblemsNewRoute
+  '/submissions/$submissionId': typeof SubmissionsSubmissionIdRoute
   '/problems/': typeof ProblemsIndexRoute
   '/submissions/': typeof SubmissionsIndexRoute
 }
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/problems/$problemId': typeof ProblemsProblemIdRoute
   '/problems/new': typeof ProblemsNewRoute
+  '/submissions/$submissionId': typeof SubmissionsSubmissionIdRoute
   '/problems': typeof ProblemsIndexRoute
   '/submissions': typeof SubmissionsIndexRoute
 }
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/problems/$problemId': typeof ProblemsProblemIdRoute
   '/problems/new': typeof ProblemsNewRoute
+  '/submissions/$submissionId': typeof SubmissionsSubmissionIdRoute
   '/problems/': typeof ProblemsIndexRoute
   '/submissions/': typeof SubmissionsIndexRoute
 }
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/problems/$problemId'
     | '/problems/new'
+    | '/submissions/$submissionId'
     | '/problems/'
     | '/submissions/'
   fileRoutesByTo: FileRoutesByTo
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/problems/$problemId'
     | '/problems/new'
+    | '/submissions/$submissionId'
     | '/problems'
     | '/submissions'
   id:
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/problems/$problemId'
     | '/problems/new'
+    | '/submissions/$submissionId'
     | '/problems/'
     | '/submissions/'
   fileRoutesById: FileRoutesById
@@ -195,6 +207,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   ProblemsProblemIdRoute: typeof ProblemsProblemIdRoute
   ProblemsNewRoute: typeof ProblemsNewRoute
+  SubmissionsSubmissionIdRoute: typeof SubmissionsSubmissionIdRoute
   ProblemsIndexRoute: typeof ProblemsIndexRoute
   SubmissionsIndexRoute: typeof SubmissionsIndexRoute
 }
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubmissionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/submissions/$submissionId': {
+      id: '/submissions/$submissionId'
+      path: '/submissions/$submissionId'
+      fullPath: '/submissions/$submissionId'
+      preLoaderRoute: typeof SubmissionsSubmissionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -307,6 +327,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   ProblemsProblemIdRoute: ProblemsProblemIdRoute,
   ProblemsNewRoute: ProblemsNewRoute,
+  SubmissionsSubmissionIdRoute: SubmissionsSubmissionIdRoute,
   ProblemsIndexRoute: ProblemsIndexRoute,
   SubmissionsIndexRoute: SubmissionsIndexRoute,
 }
