@@ -4,8 +4,13 @@ import type { SubmissionSummary } from "@/api/types";
 import Avatar from "@/components/ui/Avatar";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { useCopy } from "@/i18n";
-import { formatDateTime, formatMemory } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { localProblemCode } from "@/lib/problem";
+import {
+  formatMemoryUsed,
+  formatTimeUsed,
+  submissionCode,
+} from "@/lib/submission";
 
 // Widths include the 16px column gap (12px row inset on the outer edges).
 const columns = [
@@ -20,14 +25,6 @@ const columns = [
 ] as const;
 const cell = "border-b border-line py-2.5 pl-4 first:pl-3 last:pr-3";
 const mono = "font-mono text-mono-label";
-
-function timeUsed(item: SubmissionSummary) {
-  if (item.timeUsedMs === null) return "—";
-  // The judge stops a run at the limit, so the recorded time is a lower bound.
-  return item.status === "TIME_LIMIT_EXCEEDED"
-    ? `>${item.timeUsedMs} ms`
-    : `${item.timeUsedMs} ms`;
-}
 
 type SubmissionTableProps = {
   items: SubmissionSummary[] | undefined;
@@ -90,22 +87,32 @@ export default function SubmissionTable({
         ) : items ? (
           items.map((item) => (
             <tr key={item.id} className="group/row relative hover:bg-hover">
-              <td className={`${cell} ${mono} text-fg-muted`}>R{item.id}</td>
+              <td className={cell}>
+                <Link
+                  to="/submissions/$submissionId"
+                  params={{ submissionId: item.id }}
+                  // Stretched over the row so the whole row opens the submission.
+                  className={`${mono} text-fg-muted
+                    group-hover/row:text-accent-strong after:absolute
+                    after:inset-0 after:z-1 focus-visible:outline-none
+                    focus-visible:after:rounded-control
+                    focus-visible:after:ring-2
+                    focus-visible:after:ring-accent-ring`}
+                >
+                  {submissionCode(item.id)}
+                </Link>
+              </td>
               <td className={cell}>
                 <div className="flex min-w-0 items-baseline gap-2">
                   <span className={`shrink-0 ${mono} text-fg-subtle`}>
                     {localProblemCode(item.problemId)}
                   </span>
+                  {/* Above the row's stretched link. */}
                   <Link
                     to="/problems/$problemId"
                     params={{ problemId: item.problemId }}
-                    // Stretched over the row so the whole row opens the problem.
-                    className="truncate text-field text-fg
-                      group-hover/row:text-accent-strong after:absolute
-                      after:inset-0 after:z-1 focus-visible:outline-none
-                      focus-visible:after:rounded-control
-                      focus-visible:after:ring-2
-                      focus-visible:after:ring-accent-ring"
+                    className="relative z-10 truncate text-field text-fg
+                      hover:text-accent-strong"
                   >
                     {item.problemTitle}
                   </Link>
@@ -118,12 +125,10 @@ export default function SubmissionTable({
                 {languageNames?.get(item.language) ?? item.language}
               </td>
               <td className={`${cell} ${mono} text-fg-muted`}>
-                {timeUsed(item)}
+                {formatTimeUsed(item.timeUsedMs)}
               </td>
               <td className={`${cell} ${mono} text-fg-muted`}>
-                {item.memoryUsedKb === null
-                  ? "—"
-                  : formatMemory(item.memoryUsedKb)}
+                {formatMemoryUsed(item.memoryUsedKb)}
               </td>
               <td className={cell}>
                 {/* Above the row's stretched link. */}

@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
-import { languagesQuery } from "@/api/catalog";
+import { languageNamesQuery } from "@/api/catalog";
 import { pollWhileJudging, submissionsQuery } from "@/api/submissions";
-import { submissionStatuses, type Language } from "@/api/types";
+import { submissionStatuses } from "@/api/types";
 import { userQuery } from "@/api/users";
 import FilterField from "@/components/submissions/FilterField";
 import StatusFilter from "@/components/submissions/StatusFilter";
@@ -45,9 +45,6 @@ export const Route = createFileRoute("/submissions/")({
   pendingMinMs: 0,
 });
 
-const toDisplayNames = (languages: Language[]) =>
-  new Map(languages.map((language) => [language.code, language.displayName]));
-
 function parseUserId(text: string) {
   const id = /^\d+$/.test(text) ? Number(text) : 0;
   return id > 0 && Number.isSafeInteger(id) ? id : null;
@@ -64,10 +61,7 @@ function SubmissionsPage() {
   }
 
   const { data: submitter } = useQuery(userQuery(userId));
-  const { data: languageNames } = useQuery({
-    ...languagesQuery,
-    select: toDisplayNames,
-  });
+  const { data: languageNames } = useQuery(languageNamesQuery);
   const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
     ...submissionsQuery({ userId, problemId, status, page, size: PAGE_SIZE }),
     // Keep the previous page on screen while the next one loads.

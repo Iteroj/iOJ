@@ -2,18 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useSession } from "@/api/auth";
-import { languagesQuery } from "@/api/catalog";
+import { languageNamesQuery } from "@/api/catalog";
 import { pollWhileJudging, submissionsQuery } from "@/api/submissions";
-import type { Language, SubmissionSummary } from "@/api/types";
+import type { SubmissionSummary } from "@/api/types";
 import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { useCopy } from "@/i18n";
-import { formatMemory, formatRelativeTime, formatSeconds } from "@/lib/format";
+import { formatRelativeTime, formatSeconds } from "@/lib/format";
+import { formatMemoryUsed } from "@/lib/submission";
 
 const RECENT = 5;
-
-const toDisplayNames = (languages: Language[]) =>
-  new Map(languages.map((language) => [language.code, language.displayName]));
 
 function usage(item: SubmissionSummary, timeLimitMs: number) {
   // The judge stops a run at the limit, so the recorded time says less than "over the limit".
@@ -23,9 +21,7 @@ function usage(item: SubmissionSummary, timeLimitMs: number) {
       : item.timeUsedMs === null
         ? "—"
         : `${item.timeUsedMs} ms`;
-  const memory =
-    item.memoryUsedKb === null ? "—" : formatMemory(item.memoryUsedKb);
-  return `${time} · ${memory}`;
+  return `${time} · ${formatMemoryUsed(item.memoryUsedKb)}`;
 }
 
 type RecentSubmissionsCardProps = { problemId: number; timeLimitMs: number };
@@ -37,10 +33,7 @@ export default function RecentSubmissionsCard({
 }: RecentSubmissionsCardProps) {
   const copy = useCopy();
   const { signedIn, user } = useSession();
-  const { data: languageNames } = useQuery({
-    ...languagesQuery,
-    select: toDisplayNames,
-  });
+  const { data: languageNames } = useQuery(languageNamesQuery);
   const { data: page } = useQuery({
     ...submissionsQuery({ problemId, userId: user?.id, size: RECENT }),
     enabled: user !== undefined,
@@ -80,14 +73,24 @@ export default function RecentSubmissionsCard({
             {page.items.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center gap-3 rounded-tile bg-layer-inner
-                  px-3 py-2.5"
+                className="group/item relative flex items-center gap-3
+                  rounded-tile bg-layer-inner px-3 py-2.5"
               >
                 <StatusBadge status={item.status} />
                 <div className="flex min-w-0 flex-1 flex-col gap-px">
-                  <span className="truncate text-label text-fg">
+                  <Link
+                    to="/submissions/$submissionId"
+                    params={{ submissionId: item.id }}
+                    // Stretched over the tile so the whole tile opens the submission.
+                    className="truncate text-label text-fg
+                      group-hover/item:text-accent-strong after:absolute
+                      after:inset-0 after:z-1 focus-visible:outline-none
+                      focus-visible:after:rounded-tile
+                      focus-visible:after:ring-2
+                      focus-visible:after:ring-accent-ring"
+                  >
                     {languageNames?.get(item.language) ?? item.language}
-                  </span>
+                  </Link>
                   <span className="font-mono text-mono-meta text-fg-subtle">
                     {usage(item, timeLimitMs)}
                   </span>
