@@ -13,24 +13,20 @@ import { formatDateTime } from "@/lib/format";
 import { localProblemCode } from "@/lib/problem";
 import { formatMemoryUsed, formatTimeUsed } from "@/lib/submission";
 
-const mono = "font-mono text-label text-fg";
+// Block, because an inline value also gets the <dd>'s own 24px line box and makes the row 24.5px.
+const mono = "block font-mono text-label text-fg";
 // Equal widths while both labels fit; min-w-fit keeps each on one line, so a longer
 // locale (English "View problem") wraps the row instead of overflowing.
 const action = "min-w-fit grow basis-0";
 
 type RowProps = {
   label: string;
-  /** For values led by an avatar; text values share the label's baseline. */
-  center?: boolean;
   children: ReactNode;
 };
 
-function Row({ label, center, children }: RowProps) {
+function Row({ label, children }: RowProps) {
   return (
-    <div
-      className={`flex justify-between gap-4
-        ${center ? "items-center" : "items-baseline"}`}
-    >
+    <div className="flex min-h-5.5 items-center justify-between gap-4">
       <dt className="shrink-0 text-meta text-fg-muted">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
@@ -65,7 +61,7 @@ export default function SubmissionInfoCard({
             </Link>
           </span>
         </Row>
-        <Row label={labels.submitter} center>
+        <Row label={labels.submitter}>
           <Link
             to="/submissions"
             search={{ userId: submission.userId }}
