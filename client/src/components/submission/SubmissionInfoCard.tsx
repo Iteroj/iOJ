@@ -53,7 +53,7 @@ export default function SubmissionInfoCard({
             <Link
               to="/problems/$problemId"
               params={{ problemId }}
-              className="truncate text-label text-accent-strong hover:underline"
+              className="truncate text-label text-fg hover:text-accent-strong"
             >
               {submission.problemTitle}
             </Link>
