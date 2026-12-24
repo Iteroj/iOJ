@@ -190,6 +190,9 @@
   --text-badge: 11px;
   --text-badge--line-height: 16px;
   --text-badge--font-weight: 700;
+  --text-badge-lg: 13px;
+  --text-badge-lg--line-height: 20px;
+  --text-badge-lg--font-weight: 700;
   --text-mono-meta: 11px;
   --text-mono-meta--line-height: 16px;
   --text-mini: 8px;

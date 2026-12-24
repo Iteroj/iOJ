@@ -17,17 +17,29 @@ const badges: Record<SubmissionStatus, { label: string; className: string }> = {
   SYSTEM_ERROR: { label: "SE", className: "bg-status-se" },
 };
 
+const sizes = {
+  md: "h-5.5 w-10 text-badge",
+  lg: "h-6 w-11 text-badge-lg",
+};
+
 type StatusBadgeProps = {
   status: SubmissionStatus;
   /** For legends: JDG shows one still frame of its flow. */
   still?: boolean;
+  size?: keyof typeof sizes;
+  className?: string;
 };
 
 /** Abbreviated verdict; the full name shows on hover. */
-export default function StatusBadge({ status, still }: StatusBadgeProps) {
+export default function StatusBadge({
+  status,
+  still,
+  size = "md",
+  className = "",
+}: StatusBadgeProps) {
   const copy = useCopy();
   const ref = useRef<HTMLSpanElement>(null);
-  const { label, className } = badges[status];
+  const { label, className: statusClassName } = badges[status];
   const judging = status === "JUDGING";
   const flowing = judging && !still;
 
@@ -46,9 +58,9 @@ export default function StatusBadge({ status, still }: StatusBadgeProps) {
     <span
       ref={ref}
       title={copy.submissionStatus[status]}
-      className={`relative flex h-5.5 w-10 shrink-0 cursor-default items-center
-        justify-center overflow-hidden rounded-tile font-mono text-badge
-        text-status-on ${className}`}
+      className={`relative flex shrink-0 cursor-default items-center
+        justify-center overflow-hidden rounded-tile font-mono text-status-on
+        ${statusClassName} ${sizes[size]} ${className}`}
     >
       <span
         aria-hidden="true"

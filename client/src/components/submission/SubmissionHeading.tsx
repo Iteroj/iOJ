@@ -15,7 +15,12 @@ export default function SubmissionHeading({
   return (
     <header className="flex flex-col gap-2.5">
       <div className="flex items-center gap-3">
-        <StatusBadge status={submission.status} />
+        {/* Noto Sans SC sits about 2px below the center of the title's line box. */}
+        <StatusBadge
+          status={submission.status}
+          size="lg"
+          className="translate-y-0.5"
+        />
         <h1 className="text-display text-fg">
           {copy.submissionStatus[submission.status]}
         </h1>
