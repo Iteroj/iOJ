@@ -6,6 +6,7 @@ import { languageNamesQuery } from "@/api/catalog";
 import type { SubmissionDetail } from "@/api/types";
 import Avatar from "@/components/ui/Avatar";
 import { ButtonLink } from "@/components/ui/Button";
+import ButtonRow from "@/components/ui/ButtonRow";
 import Card from "@/components/ui/Card";
 import { useCopy } from "@/i18n";
 import { setCodeDraft } from "@/lib/drafts";
@@ -15,9 +16,6 @@ import { formatMemoryUsed, formatTimeUsed } from "@/lib/submission";
 
 // Block, because an inline value also gets the <dd>'s own 24px line box and makes the row 24.5px.
 const mono = "block font-mono text-label text-fg";
-// Equal widths while both labels fit; min-w-fit keeps each on one line, so a longer
-// locale (English "View problem") wraps the row instead of overflowing.
-const action = "min-w-fit grow basis-0";
 
 type RowProps = {
   label: string;
@@ -92,13 +90,12 @@ export default function SubmissionInfoCard({
           </time>
         </Row>
       </dl>
-      <div className="flex flex-wrap gap-2.5">
+      <ButtonRow>
         <ButtonLink
           to="/problems/$problemId"
           params={{ problemId }}
           search={{ view: "submit" }}
           size="lg"
-          className={action}
           // The submit form opens with this code to edit; other viewers' null code leaves its draft alone.
           onClick={() => {
             if (code !== null) {
@@ -114,12 +111,11 @@ export default function SubmissionInfoCard({
           params={{ problemId }}
           size="lg"
           variant="secondary"
-          className={action}
         >
           <FileText size={18} />
           {copy.submission.viewProblem}
         </ButtonLink>
-      </div>
+      </ButtonRow>
     </Card>
   );
 }

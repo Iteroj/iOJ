@@ -260,7 +260,7 @@ export const en = {
     signIn: "Sign in",
     noSubmissions: "You haven't submitted to this problem",
     viewAllSubmissions: "View all submissions",
-    backToProblem: "Back",
+    backToProblem: "Back to problem",
     language: "Language",
     noLanguages: "No languages available",
     code: "Code",

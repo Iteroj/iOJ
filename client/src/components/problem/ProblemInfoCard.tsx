@@ -2,6 +2,7 @@ import { ArrowLeft, BookOpen, Send } from "lucide-react";
 import type { ProblemDetail } from "@/api/types";
 import AcceptanceCounts from "@/components/ui/AcceptanceCounts";
 import Button from "@/components/ui/Button";
+import ButtonRow from "@/components/ui/ButtonRow";
 import Card from "@/components/ui/Card";
 import DifficultyBadge from "@/components/ui/DifficultyBadge";
 import Tooltip from "@/components/ui/Tooltip";
@@ -95,7 +96,7 @@ export default function ProblemInfoCard({
           </span>
         </Tooltip>
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
+      <ButtonRow>
         <Button
           size="lg"
           variant={toggle.variant}
@@ -113,7 +114,7 @@ export default function ProblemInfoCard({
           <BookOpen size={18} />
           {copy.problem.solutions}
         </Button>
-      </div>
+      </ButtonRow>
     </Card>
   );
 }
