@@ -10,6 +10,7 @@ import "./index.css";
 import "@/i18n";
 import "@/lib/theme";
 import { routeTree } from "./routeTree.gen";
+import type { PageWidth } from "./lib/layout";
 
 const queryClient = new QueryClient();
 const router = createRouter({ routeTree, context: { queryClient } });
@@ -21,8 +22,8 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     /** Swaps the full header for the logo-only one used on sign-in and sign-up. */
     minimalHeader?: boolean;
-    /** Narrows the header and page from 1300px to 1200px, for reading pages such as a problem statement. */
-    narrowLayout?: boolean;
+    /** Width shared by the header and the page; "wide" when unset. */
+    pageWidth?: PageWidth;
   }
 }
 

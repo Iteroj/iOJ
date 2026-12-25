@@ -73,7 +73,8 @@ pnpm build                                           # 完整构建
 ### 页面布局
 
 - **Page width**：顶栏和页面共用一个容器（[`__root.tsx`](../../client/src/routes/__root.tsx)），默认 1300px（`max-w-325`）。
-  - 阅读为主的页面在路由上设 `staticData: { narrowLayout: true }`，容器连同顶栏收到 1200px（`max-w-300`），卡片边缘和 logo 始终对齐。
+  - 其他宽度在路由上设 `staticData: { pageWidth }`，档位在 [`layout.ts`](../../client/src/lib/layout.ts)：`reading` 1200px（题目详情、提交详情），`compact` 960px（关于页）。
+  - 容器连同顶栏一起收窄，卡片边缘和 logo 始终对齐。
   - 题目详情页：题面自适应约 850、侧栏 330、两栏间距 20。
   - 宽度切换有 0.3 秒过渡，开启「减少动态效果」时不播放。
 - **Problem page scrolling**：题目详情页整页滚动，顶栏和侧栏都跟着页面滚走。

@@ -1,6 +1,7 @@
 import { Outlet, createRootRoute, useMatches } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { pageWidthClass } from "@/lib/layout";
 import AuthHeader from "@/components/auth/AuthHeader";
 import Header from "@/components/Header";
 
@@ -13,8 +14,10 @@ function RootLayout() {
     select: (matches) =>
       matches.some((match) => match.staticData.minimalHeader),
   });
-  const narrowLayout = useMatches({
-    select: (matches) => matches.some((match) => match.staticData.narrowLayout),
+  const pageWidth = useMatches({
+    select: (matches) =>
+      matches.findLast((m) => m.staticData.pageWidth)?.staticData.pageWidth ??
+      "wide",
   });
 
   return (
@@ -24,7 +27,7 @@ function RootLayout() {
       <div
         className={`mx-auto flex w-full flex-1 flex-col transition-[max-width]
           duration-300 ease-out motion-reduce:transition-none
-          ${narrowLayout ? "max-w-300" : "max-w-325"}`}
+          ${pageWidthClass[pageWidth]}`}
       >
         {minimalHeader ? <AuthHeader /> : <Header />}
         <main className="flex flex-1 flex-col pt-6 pb-12">

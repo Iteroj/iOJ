@@ -41,7 +41,7 @@ export const Route = createFileRoute("/problems/$problemId")({
   validateSearch: problemSearchSchema,
   // Keep the statement at /problems/16 instead of /problems/16?view=statement.
   search: { middlewares: [stripSearchParams(problemSearchDefaults)] },
-  staticData: { narrowLayout: true },
+  staticData: { pageWidth: "reading" },
   component: ProblemDetailPage,
   // The component chunk carries KaTeX and highlight.js; without this the router stays on the
   // previous page until it downloads. The page then keeps the same skeleton until the problem

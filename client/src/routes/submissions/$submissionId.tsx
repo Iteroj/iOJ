@@ -33,7 +33,7 @@ export const Route = createFileRoute("/submissions/$submissionId")({
     }),
     stringify: ({ submissionId }) => ({ submissionId: String(submissionId) }),
   },
-  staticData: { narrowLayout: true },
+  staticData: { pageWidth: "reading" },
   component: SubmissionDetailPage,
   // Without this the router stays on the previous page until the component chunk downloads,
   // which the dev server makes noticeable on a first visit. The page renders the same skeleton
