@@ -160,7 +160,10 @@ function ProblemDetail({ id }: { id: number }) {
           problem={problem}
           view={view}
           onViewChange={(next) =>
-            navigate({ search: (prev) => ({ ...prev, view: next }) })
+            navigate({
+              search: (prev) => ({ ...prev, view: next }),
+              replace: true,
+            })
           }
         />
         <ProblemTagsCard tags={problem.tags} />

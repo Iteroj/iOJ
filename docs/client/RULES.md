@@ -197,6 +197,7 @@ pnpm build                                           # 完整构建
 ### 提交
 
 - **Submit view**：`/problems/$problemId?view=submit` 把题面换成提交表单；默认的 `statement` 不写进地址。
+  - 切换视图用 `replace: true`，不新增浏览器历史：后退直接离开题目页；从其他页面跳到 `?view=submit` 照常新增。
   - 两个视图同时挂载，各包一层带 `hidden` 属性的 `div` 切换，草稿和解析过的题面都保留。
   - 路由每次导航都会在自己的 `onRendered` 监听里滚回顶部，而且在页面的 effect 之后执行；所以题面的阅读位置由页面订阅 `onBeforeNavigate` 保存、`onRendered` 恢复（后订阅的后执行）。
   - 草稿另按题目存在 [`drafts.ts`](../../client/src/lib/drafts.ts)（只在内存里，刷新清空）：提交成功跳走后再回来还在，详情页「再次提交」也靠它预填代码和语言。
