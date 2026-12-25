@@ -10,7 +10,7 @@ on:
       - ".github/workflows/deploy-client.yml"
   workflow_dispatch:
 
-# Two rsyncs writing the same directory at once can leave files from both builds.
+# Overlapping runs could finish out of order and put the older build live.
 concurrency:
   group: deploy-client
   cancel-in-progress: true
@@ -42,23 +42,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm build
 
-      - name: Set up SSH
+      - name: Deploy to Cloudflare
         env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        run: |
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-      - name: Upload
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-        # rrsync on the server roots this key at /var/www/oj, so the target path is empty.
-        # -rlt with --chmod instead of -a keeps files group-writable for the ioj-web group.
-        run: |
-          rsync -rlt --checksum --delay-updates --delete-delay --chmod=D2775,F664 \
-            -e "ssh -p $DEPLOY_PORT -i ~/.ssh/deploy_key -o BatchMode=yes" \
-            dist/ "deploy@$DEPLOY_HOST:"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy

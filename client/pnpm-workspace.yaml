@@ -1,5 +1,7 @@
 allowBuilds:
+  esbuild: false
   node-pty: false
+  workerd: false
 permissions:
   "@tanstack/react-router":
     skills: true

@@ -23,11 +23,13 @@ client/
   src/lib/              纯工具函数
   src/routes/           TanStack Router 文件路由
   src/index.css         Tailwind v4 三主题设计变量
+  worker/               Cloudflare Worker，转发 /api
+  wrangler.jsonc        Cloudflare 部署配置
 docs/
   client/               前端规则 RULES.md 与进度 TODO.md
   api/                  后端接口契约（唯一字段权威）
 .github/workflows/
-  deploy-client.yml     client 自动部署
+  deploy-client.yml     client 部署到 Cloudflare
 ```
 
 ---
