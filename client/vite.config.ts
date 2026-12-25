@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => ({
     host: true,
     port: 5173,
     strictPort: true,
+    // The about page imports the README, which sits outside this package.
+    fs: { allow: [".", "../README.md"] },
     proxy: {
       "/api": {
         target: loadEnv(mode, process.cwd(), "").IOJ_API_PROXY_TARGET,

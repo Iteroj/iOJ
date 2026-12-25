@@ -58,9 +58,23 @@ function toBlocks(tokens: Token[]): MarkdownBlock[] {
   return blocks;
 }
 
-/** Sanitized blocks of one Markdown field; headings stay inside the HTML. */
-export function parseMarkdown(source: string): MarkdownBlock[] {
-  return toBlocks(marked.lexer(source));
+/**
+ * Sanitized blocks of one Markdown field; headings stay inside the HTML.
+ * Relative links resolve against `linkBase` when given.
+ */
+export function parseMarkdown(
+  source: string,
+  linkBase?: string,
+): MarkdownBlock[] {
+  const tokens = marked.lexer(source);
+  if (linkBase !== undefined) {
+    marked.walkTokens(tokens, (token) => {
+      if (token.type === "link" && !token.href.startsWith("#")) {
+        token.href = new URL(token.href, linkBase).href;
+      }
+    });
+  }
+  return toBlocks(tokens);
 }
 
 /** Splits at `#` and `##` headings, so a statement's own headings become page sections. */

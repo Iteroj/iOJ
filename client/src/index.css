@@ -479,6 +479,103 @@
     }
   }
 
+  /* The README on the about page: sizes and spacing follow GitHub's markdown-body, colors
+     follow the theme. Kept apart from .markdown, which is set to the statement design. */
+  .readme {
+    @apply text-base wrap-break-word text-fg;
+
+    & :is(h1, h2, h3, h4, h5, h6) {
+      @apply mt-6 mb-4 text-base/tight font-semibold;
+    }
+    & h1 {
+      @apply border-b border-line pb-[0.3em] text-[2em];
+    }
+    & h2 {
+      @apply border-b border-line pb-[0.3em] text-[1.5em];
+    }
+    & h3 {
+      @apply text-[1.25em];
+    }
+    & :is(p, ul, ol, blockquote, table, pre) {
+      @apply mb-4;
+    }
+    & > .contents:first-child > :first-child {
+      @apply mt-0;
+    }
+    & > .contents:last-child > :last-child {
+      @apply mb-0;
+    }
+    & strong {
+      @apply font-semibold;
+    }
+    & a {
+      @apply text-accent-strong underline underline-offset-[0.2rem];
+    }
+    & :is(ul, ol) {
+      @apply pl-[2em];
+    }
+    & ul {
+      @apply list-disc;
+    }
+    & ul ul {
+      @apply list-[circle];
+    }
+    & ul ul ul {
+      @apply list-[square];
+    }
+    & ol {
+      @apply list-decimal;
+    }
+    & li :is(ul, ol) {
+      @apply mb-0;
+    }
+    & li + li {
+      @apply mt-[0.25em];
+    }
+    & li > p {
+      @apply mt-4;
+    }
+    & li:has(> input[type="checkbox"]) {
+      @apply list-none;
+    }
+    & li > input[type="checkbox"] {
+      margin: 0 0.2em 0.25em -1.4em;
+      @apply align-middle;
+    }
+    /* Badges sit in the text line; preflight makes images blocks. */
+    & img {
+      @apply inline max-w-full align-baseline;
+    }
+    & code {
+      @apply rounded-md bg-tag-bg px-[0.4em] py-[0.2em] font-mono text-[85%]
+        whitespace-break-spaces;
+    }
+    & pre {
+      @apply overflow-auto rounded-md bg-code p-4 text-[85%]/[1.45];
+    }
+    & pre > code {
+      @apply bg-transparent p-0 text-[100%] whitespace-pre;
+    }
+    & blockquote {
+      @apply border-l-[0.25em] border-line px-[1em] text-fg-muted;
+    }
+    & hr {
+      @apply my-6 h-1 border-0 bg-line;
+    }
+    & table {
+      @apply block w-max max-w-full overflow-auto;
+    }
+    & :is(th, td) {
+      @apply border border-line px-3.25 py-1.5;
+    }
+    & th {
+      @apply font-semibold;
+    }
+    & tr:nth-child(2n) {
+      @apply bg-layer-inner;
+    }
+  }
+
   /* highlight.js token classes, mapped onto the theme's four code colors. */
   .hljs-keyword,
   .hljs-built_in,

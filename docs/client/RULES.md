@@ -21,7 +21,7 @@ pnpm build                                           # 完整构建
   - 只处理暂存内容；同一文件里未暂存的改动会先藏起来，提交后放回。
   - 格式化改到的行和未暂存的改动挨着时，补丁放不回去，lint-staged 会还原现场并中止提交；先 `pnpm format` 再暂存即可。
   - hook 靠 `pnpm install` 的 `prepare` 脚本设置 `core.hooksPath`，新克隆的仓库装一次依赖才生效。
-- **CI gate**：push 到 `main` 后 [`deploy-client.yml`](../../.github/workflows/deploy-client.yml) 依次跑 `lint`、`format:check`、`build`，任一失败就不部署。
+- **CI gate**：`client/` 或根目录 `README.md` 的改动 push 到 `main` 后，[`deploy-client.yml`](../../.github/workflows/deploy-client.yml) 依次跑 `lint`、`format:check`、`build`，任一失败就不部署。
 
 ---
 
@@ -143,7 +143,11 @@ pnpm build                                           # 完整构建
   - 组件里不能对没清洗的内容用 `dangerouslySetInnerHTML`。
   - 样式写在 `index.css` 的 `.markdown` 里，不用 `prose`：它的默认间距和字号要逐项改回设计稿，不划算。
   - 顶层代码块渲染成 `CodeBlock`；嵌在列表或引用里的代码块只有 `.markdown pre` 的纯色样式。
-- **Code highlighting**：[`highlight.ts`](../../client/src/lib/highlight.ts) 只注册判题机支持的 C、C++、Java、Python（别名 `python3`），新语言也在这里注册。
+- **About page is the README**：关于页在构建时用 `?raw` 导入仓库根的 [`README.md`](../../README.md)，改内容只改 README，不在前端另写一份。
+  - 样式写在 `index.css` 的 `.readme` 里：字号和间距照 GitHub 的 `markdown-body`，颜色和字体用主题变量；不和题面的 `.markdown` 混用。
+  - 相对链接由 `parseMarkdown` 的 `linkBase` 参数指向 GitHub 的 `main` 分支；相对路径的图片没有处理，README 里的图片要写完整地址。
+  - README 在 `client/` 外面：[`vite.config.ts`](../../client/vite.config.ts) 的 `server.fs.allow` 要放行它，`deploy-client.yml` 的 `paths` 也要包含它。
+- **Code highlighting**：[`highlight.ts`](../../client/src/lib/highlight.ts) 只注册判题机支持的 C、C++、Java、Python（别名 `python3`）和 README 用到的 Bash，新语言也在这里注册。
   - token 颜色映射到 `--color-code-*`，不引入 highlight.js 的主题 CSS。
 - **Whole-row links**：表格行的标题链接用 `after:absolute after:inset-0 after:z-1` 铺满整行（[`ProblemTable.tsx`](../../client/src/components/problems/ProblemTable.tsx)）。
   - `after:z-1` 不能省：行里定位过的元素（如 `StatusBadge`）排在链接后面，会盖住它，点上去不跳转。
