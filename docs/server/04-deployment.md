@@ -555,11 +555,11 @@ sudo systemctl start ioj ioj-judge-agent
 | `.github/workflows/backend-tests.yml` | PR 修改 `server/**`、`judge-protocol/**`、`judge-core/**`、`judge-agent/**`、`server-tests/**`、`openapi/**`、根 POM、`mvnw` / `mvnw.cmd`、`.mvn/**` 或工作流自身；也支持手动触发和 `workflow_call` | 构建 jar；在 `server-tests` 下分 api、e2e、stress 三组运行 pytest，细节见 [后端测试](10-testing.md) |
 | `.github/workflows/deploy-server.yml` | `main` 分支上 `server/**`、`judge-protocol/**`、`judge-core/**`、`openapi/**`、根 POM、`mvnw` / `mvnw.cmd`、`.mvn/**`、`backend-tests.yml` 或工作流自身变化；也支持手动触发 | 先调用 `backend-tests.yml`；通过后 SSH 到部署机，拉取对应 commit（落后于最新 `main` 则跳过），执行 `./mvnw -B -pl server -am clean package -Dmaven.test.skip=true`，替换 jar、重启 `ioj.service` 并做健康检查；健康检查默认 `http://127.0.0.1:8082/api/v1/meta/tags`（可用 `IOJ_HEALTH_URL` 覆盖），失败且存在 `.bak` 时恢复上一版并重启 |
 | `.github/workflows/deploy-judge.yml` | `main` 分支上 `judge-agent/**`、`judge-protocol/**`、`judge-core/**`、根 POM、`mvnw` / `mvnw.cmd`、`.mvn/**`、`backend-tests.yml` 或工作流自身变化；也支持手动触发 | 先调用 `backend-tests.yml`；通过后 SSH 到部署机，拉取对应 commit（落后于最新 `main` 则跳过），执行 `./mvnw -B -pl judge-agent -am clean package -Dmaven.test.skip=true`，替换 `/home/deploy/oj-judge/judge-agent-0.0.1-SNAPSHOT.jar`，重启 `ioj-judge.service`；健康检查要求服务保持 active 且 MainPID 在 30 秒内稳定，失败且存在 `.bak` 时恢复上一版 jar 并重启 |
-| `.github/workflows/deploy-client.yml` | `main` 分支上 `client/**` 或工作流自身变化；也支持手动触发 | 安装 pnpm/Node，执行 `pnpm lint`、`pnpm format:check`、构建前端，通过 rsync 同步 `dist/` 到静态站点目录 |
+| `.github/workflows/deploy-client.yml` | `main` 分支上 `client/**`、根 `README.md` 或工作流自身变化；也支持手动触发 | 安装 pnpm/Node，执行 `pnpm lint`、`pnpm format:check`，用 Vercel CLI 构建并发布到 Vercel；配置见 [前端规则](../client/RULES.md#1-交付前门禁) |
 
 测试失败会阻止 `deploy-server` 与 `deploy-judge` 部署；`deploy-server` 和 `deploy-judge` 共用 `production-deploy` concurrency group 与部署机 `/home/deploy/ioj-build.lock`，避免并发构建/替换。CI 在部署机实际使用 `/home/deploy/oj-backend/server.jar` 与 `/home/deploy/oj-judge/judge-agent-0.0.1-SNAPSHOT.jar`，分别重启 `ioj.service` 与 `ioj-judge.service`；§4 的 `/opt/...` 是手工 systemd 示例，二者不要混用。测试分组、依赖和排障见 [后端测试](10-testing.md)。
 
-主机、SSH key、known_hosts 等通过 GitHub Secrets 提供；仓库和文档中不保存这些值。使用 CI 前先确认服务器上的部署目录、服务名和权限与工作流一致。
+主机、SSH key、known_hosts、Vercel token 等通过 GitHub Secrets 提供；仓库和文档中不保存这些值。使用 CI 前先确认服务器上的部署目录、服务名和权限与工作流一致。
 
 ## 10. 上线安全检查清单
 

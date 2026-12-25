@@ -21,11 +21,13 @@ pnpm build                                           # 完整构建
   - 只处理暂存内容；同一文件里未暂存的改动会先藏起来，提交后放回。
   - 格式化改到的行和未暂存的改动挨着时，补丁放不回去，lint-staged 会还原现场并中止提交；先 `pnpm format` 再暂存即可。
   - hook 靠 `pnpm install` 的 `prepare` 脚本设置 `core.hooksPath`，新克隆的仓库装一次依赖才生效。
-- **CI gate**：`client/` 或根目录 `README.md` 的改动 push 到 `main` 后，[`deploy-client.yml`](../../.github/workflows/deploy-client.yml) 依次跑 `lint`、`format:check`、`build`，任一失败就不部署；通过后用 `wrangler deploy` 发布到 Cloudflare Workers。
-  - 需要 GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。
-- **Worker proxy**：静态文件由 Cloudflare 直接返回，只有 `/api/*` 进入 [`worker/index.ts`](../../client/worker/index.ts)，转发到 [`wrangler.jsonc`](../../client/wrangler.jsonc) 的 `API_ORIGIN`。
-  - `API_ORIGIN` 不能和绑定到这个 Worker 的域名相同，否则请求会转回 Worker 自己。
-  - 改了 Worker 或它的配置，用 `pnpm exec wrangler deploy --dry-run` 检查；本地实测用 `pnpm exec wrangler dev --port 5199`（先 `pnpm build`）。
+- **CI gate**：`client/` 或根目录 `README.md` 的改动 push 到 `main` 后，[`deploy-client.yml`](../../.github/workflows/deploy-client.yml) 依次跑 `lint`、`format:check`、构建，任一失败就不部署；通过后用 Vercel CLI 发布。
+- **Vercel deploy**：只由 GitHub Actions 用 token 发布，Vercel 项目不关联 Git 仓库，否则每次 push 会发布两遍。
+  - 需要 GitHub Secrets：`VERCEL_TOKEN`、`VERCEL_ORG_ID`、`VERCEL_PROJECT_ID`；换账号或项目时改这三个值。
+  - Vercel 项目的 Root Directory 是 `client`，所以 CLI 在仓库根目录运行。
+- **Vercel routing**：路由规则写在 [`vercel.json`](../../client/vercel.json)，随部署生效；Vercel 后台的 Routing Rules 保持为空，它的优先级更高，会盖过文件里的规则。
+  - `/api/*` 转发到 `https://oj.iynotuo.me`，并删除请求头 `Origin`，否则后端对 POST 返回 403；`rewrites` 不能删请求头，所以这条写在 `routes` 里。
+  - 其余路径找不到静态文件时返回 `index.html`，否则刷新子页面会 404；`/assets/` 除外，文件不存在就返回 404。
 
 ---
 
@@ -249,9 +251,9 @@ pnpm build                                           # 完整构建
   - Fast Refresh 只接受组件和前后相等的常量（数字、字符串）；数组、对象、zod schema 每次执行都是新值，导出它们就放弃热替换。
   - 解法：两边都要用的组件、数组或 schema 放到单独的文件里 import，如 [`SubmissionSkeleton.tsx`](../../client/src/components/submission/SubmissionSkeleton.tsx)、[`ProblemSkeleton.tsx`](../../client/src/components/problem/ProblemSkeleton.tsx) 和 [`lib/problem.ts`](../../client/src/lib/problem.ts) 的 `problemSearchSchema`。
   - 只共享数字常量不受影响，如提交记录列表的 `SKELETON_ROWS`。
-- **安装依赖报 `ERR_PNPM_IGNORED_BUILDS`**
-  - 原因：pnpm 12 拦截依赖的安装脚本：`node-pty` 来自 `code-inspector-plugin`，`esbuild`、`workerd` 来自 `wrangler`。
-  - 解法：[`pnpm-workspace.yaml`](../../client/pnpm-workspace.yaml) 的 `allowBuilds` 里把它们都设为 `false`；不跑这些脚本也能正常构建和部署。
+- **安装依赖报 `ERR_PNPM_IGNORED_BUILDS`（`node-pty`）**
+  - 原因：`code-inspector-plugin` 的可选原生依赖被 pnpm 12 拦截。
+  - 解法：[`pnpm-workspace.yaml`](../../client/pnpm-workspace.yaml) 保持 `allowBuilds: { node-pty: false }`。
 - **窗口缩窄后侧栏卡片空白，滚动一下才出现**
   - 原因：`backdrop-filter: blur(0px)` 触发 Chrome 合成层，没有重绘。
   - 解法：只写 `glass:backdrop-blur-layer`，非 glass 主题不输出 `backdrop-filter`。
