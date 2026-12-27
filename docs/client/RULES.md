@@ -111,8 +111,9 @@ pnpm build                                           # 完整构建
 
 - **Use `Layer`**：卡片和页面主体面板都用 [`Layer`](../../client/src/components/ui/Layer.tsx)（`Card` 也基于它），外框是 `ring-1 ring-line-glass ring-inset`，不用 `border`。
   - `border` 占 1px 布局空间，会让表格各列偏 1px。
-- **Card padding**：`Card` 左右 `px-card-x`（20px），上 `pt-card-y-text`（16px），下 `pb-card-y-edge`（20px）。
+- **Card padding**：`Card` 左右 `px-card-x`（22px），上 `pt-card-y-text`（18px），下 `pb-card-y-edge`（22px）。
   - 按视觉留白规则 S1：上边贴着标题文字，文字行高自带留白，所以比实心边少 4px。
+- **Info card rows**：侧栏信息卡的行用 [`InfoRow`](../../client/src/components/ui/InfoRow.tsx)，带单位的数值用 [`Metric`](../../client/src/components/ui/Metric.tsx)，底部按钮用 [`ButtonRow`](../../client/src/components/ui/ButtonRow.tsx)（自带分隔线）。
 
 ### 文字
 

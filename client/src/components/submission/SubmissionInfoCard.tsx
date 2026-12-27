@@ -1,35 +1,30 @@
-import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { FileText, Send } from "lucide-react";
+import { FileText, RotateCw } from "lucide-react";
 import { languageNamesQuery } from "@/api/catalog";
 import type { SubmissionDetail } from "@/api/types";
 import Avatar from "@/components/ui/Avatar";
 import { ButtonLink } from "@/components/ui/Button";
 import ButtonRow from "@/components/ui/ButtonRow";
 import Card from "@/components/ui/Card";
+import InfoRow from "@/components/ui/InfoRow";
+import Metric from "@/components/ui/Metric";
 import { useCopy } from "@/i18n";
 import { setCodeDraft } from "@/lib/drafts";
 import { formatDateTime } from "@/lib/format";
 import { localProblemCode } from "@/lib/problem";
 import { formatMemoryUsed, formatTimeUsed } from "@/lib/submission";
 
-// Block, because an inline value also gets the <dd>'s own 24px line box and makes the row 24.5px.
-const mono = "block font-mono text-label text-fg";
+// Block, because an inline value also gets the <dd>'s own 24px line box, which makes the row taller.
+// Ligatures are off because JetBrains Mono merges the "++" in "C++".
+const mono =
+  "block truncate font-mono text-label text-fg [font-variant-ligatures:none]";
 
-type RowProps = {
-  label: string;
-  children: ReactNode;
-};
+const link =
+  "group/link flex items-baseline gap-2 rounded-sm text-label text-fg hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:outline-none";
 
-function Row({ label, children }: RowProps) {
-  return (
-    <div className="flex min-h-5.5 items-center justify-between gap-4">
-      <dt className="shrink-0 text-meta text-fg-muted">{label}</dt>
-      <dd className="min-w-0">{children}</dd>
-    </div>
-  );
-}
+// On the text rather than the link, where it would also underline the avatar letter.
+const linkText = "truncate underline-offset-3 group-hover/link:underline";
 
 type SubmissionInfoCardProps = { submission: SubmissionDetail };
 
@@ -45,50 +40,46 @@ export default function SubmissionInfoCard({
   return (
     <Card title={copy.submission.info}>
       <dl className="flex flex-col gap-card-row-gap">
-        <Row label={labels.problem}>
-          <span className="flex items-baseline gap-1.5">
-            <span className="shrink-0 font-mono text-mono-label text-fg-subtle">
+        <InfoRow label={labels.problem}>
+          <Link
+            to="/problems/$problemId"
+            params={{ problemId }}
+            title={submission.problemTitle}
+            className={link}
+          >
+            <span className="shrink-0 font-mono text-accent-muted">
               {localProblemCode(problemId)}
             </span>
-            <Link
-              to="/problems/$problemId"
-              params={{ problemId }}
-              className="truncate text-label text-fg hover:text-accent-strong"
-            >
-              {submission.problemTitle}
-            </Link>
-          </span>
-        </Row>
-        <Row label={labels.submitter}>
+            <span className={linkText}>{submission.problemTitle}</span>
+          </Link>
+        </InfoRow>
+        <InfoRow label={labels.submitter}>
           <Link
             to="/submissions"
             search={{ userId: submission.userId }}
             title={copy.submissions.filterByUser(submission.userNickname)}
-            className="flex items-center gap-2 text-label text-fg
-              hover:text-accent-strong"
+            className={link}
           >
             <Avatar name={submission.userNickname} size="sm" />
-            <span className="truncate">{submission.userNickname}</span>
+            <span className={linkText}>{submission.userNickname}</span>
           </Link>
-        </Row>
-        <Row label={labels.language}>
-          <span className="block truncate text-label text-fg">
+        </InfoRow>
+        <InfoRow label={labels.language}>
+          <span className={mono}>
             {languageNames?.get(submission.language) ?? submission.language}
           </span>
-        </Row>
-        <Row label={labels.time}>
-          <span className={mono}>{formatTimeUsed(submission.timeUsedMs)}</span>
-        </Row>
-        <Row label={labels.memory}>
-          <span className={mono}>
-            {formatMemoryUsed(submission.memoryUsedKb)}
-          </span>
-        </Row>
-        <Row label={labels.submittedAt}>
+        </InfoRow>
+        <InfoRow label={labels.time}>
+          <Metric text={formatTimeUsed(submission.timeUsedMs)} />
+        </InfoRow>
+        <InfoRow label={labels.memory}>
+          <Metric text={formatMemoryUsed(submission.memoryUsedKb)} />
+        </InfoRow>
+        <InfoRow label={labels.submittedAt}>
           <time dateTime={submission.createdAt} className={mono}>
             {formatDateTime(submission.createdAt)}
           </time>
-        </Row>
+        </InfoRow>
       </dl>
       <ButtonRow>
         <ButtonLink
@@ -99,11 +90,14 @@ export default function SubmissionInfoCard({
           // The submit form opens with this code to edit; other viewers' null code leaves its draft alone.
           onClick={() => {
             if (code !== null) {
-              setCodeDraft(problemId, { language: submission.language, code });
+              setCodeDraft(problemId, {
+                language: submission.language,
+                code,
+              });
             }
           }}
         >
-          <Send size={18} />
+          <RotateCw size={18} />
           {copy.submission.resubmit}
         </ButtonLink>
         <ButtonLink

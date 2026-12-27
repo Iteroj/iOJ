@@ -24,7 +24,7 @@ export default function ProblemSkeleton() {
       <aside
         className="flex w-82.5 shrink-0 flex-col gap-grid-gap max-lg:w-full"
       >
-        <Layer className="h-69 animate-pulse" />
+        <Layer className="h-65 animate-pulse" />
         <Layer className="h-41 animate-pulse" />
       </aside>
     </div>

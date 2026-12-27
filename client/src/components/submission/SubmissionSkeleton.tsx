@@ -25,7 +25,7 @@ export default function SubmissionSkeleton() {
       <aside
         className="flex w-82.5 shrink-0 flex-col gap-grid-gap max-lg:w-full"
       >
-        <Layer className="h-76 animate-pulse" />
+        <Layer className="h-85 animate-pulse" />
       </aside>
     </div>
   );

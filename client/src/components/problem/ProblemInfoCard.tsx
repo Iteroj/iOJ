@@ -5,6 +5,8 @@ import Button from "@/components/ui/Button";
 import ButtonRow from "@/components/ui/ButtonRow";
 import Card from "@/components/ui/Card";
 import DifficultyBadge from "@/components/ui/DifficultyBadge";
+import InfoRow from "@/components/ui/InfoRow";
+import Metric from "@/components/ui/Metric";
 import Tooltip from "@/components/ui/Tooltip";
 import { useCopy } from "@/i18n";
 import { acceptanceRate, formatRate, formatSeconds } from "@/lib/format";
@@ -41,40 +43,23 @@ export default function ProblemInfoCard({
       },
     } as const satisfies Record<ProblemView, unknown>
   )[view];
-  const rows = [
-    {
-      label: copy.problem.timeLimit,
-      value: formatSeconds(problem.timeLimitMs),
-      valueClassName: "text-fg",
-    },
-    {
-      label: copy.problem.memoryLimit,
-      value: `${problem.memoryLimitMb} MB`,
-      valueClassName: "text-fg",
-    },
-    {
-      label: copy.problem.acceptanceRate,
-      value: formatRate(rate),
-      valueClassName: "text-accent-strong",
-    },
-  ];
 
   return (
     <Card
       title={copy.problem.info}
       meta={<DifficultyBadge level={problem.difficulty} />}
-      className="px-card-x"
     >
-      <div className="flex flex-col gap-1.5 pr-2">
+      <div className="flex flex-col gap-1.5">
         <dl className="flex flex-col gap-card-row-gap">
-          {rows.map(({ label, value, valueClassName }) => (
-            <div key={label} className="flex items-baseline justify-between">
-              <dt className="text-meta text-fg-muted">{label}</dt>
-              <dd className={`font-mono text-label ${valueClassName}`}>
-                {value}
-              </dd>
-            </div>
-          ))}
+          <InfoRow label={copy.problem.timeLimit}>
+            <Metric text={formatSeconds(problem.timeLimitMs)} />
+          </InfoRow>
+          <InfoRow label={copy.problem.memoryLimit}>
+            <Metric text={`${problem.memoryLimitMb} MB`} />
+          </InfoRow>
+          <InfoRow label={copy.problem.acceptanceRate}>
+            <Metric text={formatRate(rate)} />
+          </InfoRow>
         </dl>
         <Tooltip
           label={

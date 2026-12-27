@@ -107,7 +107,7 @@
   --color-shadow-contact: #00000000;
   --color-highlight: #ffffff00;
 
-  --radius-layer: 8px;
+  --radius-layer: 12px;
   --radius-tile: 6px;
   --radius-control: 8px;
   --radius-popover: 12px;
@@ -122,9 +122,9 @@
   --shadow-tile: 0 2px 8px 0 var(--color-shadow-contact);
   --shadow-popover: 0 2px 6px 0 #171a290f, 0 8px 24px -4px #171a291a;
 
-  --spacing-card-x: 20px;
-  --spacing-card-y-text: 16px;
-  --spacing-card-y-edge: 20px;
+  --spacing-card-x: 22px;
+  --spacing-card-y-text: 18px;
+  --spacing-card-y-edge: 22px;
   --spacing-card-gap: 16px;
   --spacing-card-row-gap: 10px;
   --spacing-grid-gap: 16px;
@@ -159,7 +159,7 @@
   --text-math--line-height: 26px;
   --text-body: 15px;
   --text-body--line-height: 26px;
-  --text-button: 15px;
+  --text-button: 14px;
   --text-button--line-height: 20px;
   --text-button--font-weight: 500;
   --text-field: 14px;
