@@ -20,9 +20,18 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
   const headers = new Headers(init.headers);
   const token = getToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(`/api/v1${path}`, { ...init, headers });
+  const url = `${import.meta.env.VITE_API_ORIGIN}/api/v1${path}`;
+  const response = await fetch(url, { ...init, headers }).catch(
+    (error: unknown) => {
+      // Cross-origin gateway errors without CORS headers reject like a network failure.
+      if (error instanceof TypeError) {
+        throw new ApiError(-1, getCopy().errors.networkError);
+      }
+      throw error;
+    },
+  );
 
-  // A proxy or gateway error returns HTML, not the envelope.
+  // A gateway error returns HTML, not the envelope.
   if (!response.headers.get("content-type")?.includes("application/json")) {
     throw new ApiError(
       -1,

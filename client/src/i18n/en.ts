@@ -363,6 +363,7 @@ export const en = {
     yesterday: (clock: string) => `Yesterday ${clock}`,
   },
   errors: {
+    networkError: "Cannot reach the server. Try again later.",
     serviceUnavailable: (status: number) =>
       `Service temporarily unavailable (HTTP ${status})`,
   },

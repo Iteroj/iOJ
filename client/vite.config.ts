@@ -1,11 +1,11 @@
 import { fileURLToPath, URL } from "node:url";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { codeInspectorPlugin } from "code-inspector-plugin";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [
     codeInspectorPlugin({ bundler: "vite" }),
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
@@ -22,16 +22,5 @@ export default defineConfig(({ mode }) => ({
     strictPort: true,
     // The about page imports the README, which sits outside this package.
     fs: { allow: [".", "../README.md"] },
-    proxy: {
-      "/api": {
-        target: loadEnv(mode, process.cwd(), "").IOJ_API_PROXY_TARGET,
-        changeOrigin: true,
-        // The backend CORS list only has localhost:5173, so a POST from a LAN address gets 403.
-        // Behind the proxy the request is same-origin for the backend, so the header can go.
-        configure: (proxy) => {
-          proxy.on("proxyReq", (request) => request.removeHeader("origin"));
-        },
-      },
-    },
   },
-}));
+});

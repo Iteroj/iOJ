@@ -26,8 +26,7 @@ pnpm build                                           # 完整构建
   - 需要 GitHub Secrets：`VERCEL_TOKEN`、`VERCEL_ORG_ID`、`VERCEL_PROJECT_ID`；换账号或项目时改这三个值。
   - Vercel 项目的 Root Directory 是 `client`，所以 CLI 在仓库根目录运行。
 - **Vercel routing**：路由规则写在 [`vercel.json`](../../client/vercel.json)，随部署生效；Vercel 后台的 Routing Rules 保持为空，它的优先级更高，会盖过文件里的规则。
-  - `/api/*` 转发到 `https://oj.iynotuo.me`，并删除请求头 `Origin`，否则后端对 POST 返回 403；`rewrites` 不能删请求头，所以这条写在 `routes` 里。
-  - 其余路径找不到静态文件时返回 `index.html`，否则刷新子页面会 404；`/assets/` 除外，文件不存在就返回 404。
+  - 找不到静态文件时返回 `index.html`，否则刷新子页面会 404；`/assets/` 除外，文件不存在就返回 404。
 
 ---
 
@@ -171,7 +170,11 @@ pnpm build                                           # 完整构建
 
 - **Success means `code === 0`**：只看 `body.code === 0` 判断成功（[`client.ts`](../../client/src/api/client.ts)），不看 HTTP 状态。
   - 同一个业务错误码可能配不同的 HTTP 状态。
-  - 所有请求带 `/api/v1` 前缀；非 JSON 响应（如 502 的 HTML 页面）统一抛 `ApiError(-1, ...)`。
+  - 所有请求带 `/api/v1` 前缀；非 JSON 响应（如 502 的 HTML 页面）和网络错误统一抛 `ApiError(-1, ...)`。
+- **API origin**：浏览器直连后端，没有转发。请求地址的域名取自 `VITE_API_ORIGIN`，本地和线上都是 `https://oj.iynotuo.me`。
+  - 页面来源（协议 + 域名 + 端口）必须在后端的 `IOJ_CORS_ORIGINS` 里，否则请求被浏览器拦下；目前有 `https://oj.itero.work` 和 `http://localhost:5173`。
+  - 前端换域名时，先把新来源加进后端的 `IOJ_CORS_ORIGINS`，再发布前端。
+  - 跨域时 Nginx 自己返回的 502 不带 CORS 头，`fetch` 直接抛 `TypeError`，读不到状态码。
 - **Server timestamps**：后端时间不带时区、按 UTC+8 输出，一律用 [`parseServerTime`](../../client/src/lib/format.ts) 解析，不直接 `new Date(time)`。
 - **Auth token**：token 存在 `ioj-token`（[`token.ts`](../../client/src/api/token.ts)），以 `Authorization: Bearer` 发送；组件用 [`auth.ts`](../../client/src/api/auth.ts) 的 `useSession()` 读登录态。
   - 勾了「7 天内自动登录」存 `localStorage`，否则存 `sessionStorage`。
@@ -273,9 +276,9 @@ pnpm build                                           # 完整构建
 - **搜索框防抖跳转后，已选的筛选条件丢了**
   - 原因：`navigate` 直接覆盖了 `search` 对象。
   - 解法：函数式更新 `search: (prev) => ({ ...prev, keyword: next, page: 1 })`。
-- **用局域网地址打开开发页，`POST`（验证码、登录）返回 `403 Invalid CORS request`**
-  - 原因：代理原样转发了浏览器的 `Origin`，后端 CORS 白名单只有 `localhost:5173`。
-  - 解法：[`vite.config.ts`](../../client/vite.config.ts) 的代理在 `proxyReq` 里删掉 `origin` 头。
+- **用局域网地址、`127.0.0.1` 或 5173 以外的端口打开开发页，所有接口都报「无法连接服务器」**
+  - 原因：请求直连后端，这些来源不在 CORS 白名单里。
+  - 解法：用 `http://localhost:5173` 打开，或让后端把来源加进 `IOJ_CORS_ORIGINS`。
 - **用 CSS mask 着色的 SVG 图标显示成实心方块**
   - 原因：Vite 把小于 4KB 的 SVG 内联成带单引号的 data URL，不加引号的 `url()` 无效，mask 被丢弃。
   - 解法：`maskImage` 写成 `` `url("${iconUrl}")` ``，同 [`Tooltip.tsx`](../../client/src/components/ui/Tooltip.tsx)。

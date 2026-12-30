@@ -1,19 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "routes": [
-    {
-      "src": "^/api/(.*)$",
-      "dest": "https://oj.iynotuo.me/api/$1",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "delete",
-          "target": { "key": "origin" }
-        }
-      ]
-    }
-  ],
-  "rewrites": [
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
-  ]
+  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
 }

@@ -23,7 +23,7 @@ client/
   src/lib/              纯工具函数
   src/routes/           TanStack Router 文件路由
   src/index.css         Tailwind v4 三主题设计变量
-  vercel.json           Vercel 路由：/api 转发、页面回退
+  vercel.json           Vercel 路由：页面回退
 docs/
   client/               前端规则 RULES.md 与进度 TODO.md
   api/                  后端接口契约（唯一字段权威）
@@ -55,7 +55,7 @@ pnpm exec tsc -b && pnpm lint && pnpm format:check
 
 ## Core invariants
 
-- **Direct hosted backend testing**: `client/.env.development` 已代理至 `https://oj.iynotuo.me/`；测试前端或验证 API 时直接请求线上 `https://oj.iynotuo.me/api/v1`，**严禁在本地安装或拉起 MySQL / JDK / Spring Boot**。
+- **Direct hosted backend testing**: `client/.env.development` 直连 `https://oj.iynotuo.me`；开发页的来源要在后端 CORS 白名单里（[细则](../docs/client/RULES.md#请求与登录态)）；测试前端或验证 API 时直接请求线上 `https://oj.iynotuo.me/api/v1`，**严禁在本地安装或拉起 MySQL / JDK / Spring Boot**。
 - **`pnpm` only & locked versions**: 禁用 `npm`/`yarn`/`bun`；锁死 `typescript@~6.0.3` 与 `katex@~0.18.10`；TS 编译与 ESLint 约束见[细则](../docs/client/RULES.md#2-工具链与代码写法)。
 - **Tailwind v4 & Prettier**: 禁止拼接动态类名与 `-[...px]` 任意像素值，统一用 `--spacing` 倍数与 `index.css` 的语义 token；提交时 pre-commit hook 自动格式化暂存文件（[细则](../docs/client/RULES.md#2-工具链与代码写法)）。
 - **Glass-only blur & inset Card ring**: 毛玻璃必须加 `glass:` 前缀；`Card` 用 `ring-inset` 替代 `border` 防 1px 偏移（[细则](../docs/client/RULES.md#3-设计系统与界面)）。

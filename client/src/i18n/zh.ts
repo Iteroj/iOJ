@@ -346,6 +346,7 @@ export const zh = {
     yesterday: (clock: string) => `昨天 ${clock}`,
   },
   errors: {
+    networkError: "无法连接服务器，请稍后重试",
     serviceUnavailable: (status: number) => `服务暂时不可用（HTTP ${status}）`,
   },
 } as const;

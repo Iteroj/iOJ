@@ -207,7 +207,7 @@ pnpm install
 pnpm dev
 ```
 
-Vite 开发服务器默认监听 `5173` 端口（`host: true`，局域网可访问），并把 `/api` 代理到 `IOJ_API_PROXY_TARGET`（见 `client/.env.example`）；后端默认只允许 `http://localhost:5173` 跨域，改端口时同步设置 `IOJ_CORS_ORIGINS`。
+Vite 开发服务器默认监听 `5173` 端口（`host: true`，局域网可访问）；前端直接请求 `VITE_API_ORIGIN`（见 `client/.env.example`）；后端默认只允许 `http://localhost:5173` 跨域，改端口时同步设置 `IOJ_CORS_ORIGINS`。
 
 正式前端是 `client/`；仓库不把其他本地客户端作为发布产物或文档依据。
 
